@@ -12,9 +12,9 @@ export function PasswordChecklist({ value = '' }) {
         return (
           <li key={rule.id} className={cn('flex items-center gap-2 text-[13px] transition-colors', ok ? 'text-forest-700' : 'text-ink-500')}>
             <motion.span
-              animate={{ scale: ok ? 1 : 0.85, backgroundColor: ok ? '#285C45' : '#FFFFFF' }}
+              animate={{ scale: ok ? 1 : 0.85 }}
               transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-              className={cn('grid size-4 shrink-0 place-items-center rounded-full border', ok ? 'border-forest-700' : 'border-line')}
+              className={cn('grid size-4 shrink-0 place-items-center rounded-full border transition-colors', ok ? 'border-forest-700 bg-forest-700' : 'border-line bg-white')}
             >
               <Check className={cn('size-2.5 text-white transition-opacity', ok ? 'opacity-100' : 'opacity-0')} strokeWidth={3} />
             </motion.span>

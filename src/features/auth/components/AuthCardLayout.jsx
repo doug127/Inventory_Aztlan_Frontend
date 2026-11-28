@@ -1,5 +1,6 @@
 import { MotionConfig, motion } from 'framer-motion'
 import { BrandMark, EASE_OUT } from './AuthUI'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 /**
  * Pantalla de acceso con tarjeta centrada sobre fondo arena (diseño "Recuperar contraseña").
@@ -8,7 +9,8 @@ import { BrandMark, EASE_OUT } from './AuthUI'
 export function AuthCardLayout({ title, description, children, footer }) {
   return (
     <MotionConfig reducedMotion='user'>
-      <div className='flex min-h-svh flex-col items-center justify-center bg-sand-50 px-4 py-10 font-plex text-ink-900'>
+      <div className='relative flex min-h-svh flex-col items-center justify-center bg-sand-50 px-4 py-10 font-plex text-ink-900'>
+        <ThemeToggle className='absolute right-4 top-4 sm:right-6 sm:top-6' />
         <BrandMark className='mb-8' />
         <motion.section
           initial={{ opacity: 0, y: 16, scale: 0.99 }}

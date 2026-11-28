@@ -10,6 +10,7 @@ import { fieldErrorsFrom, genericErrorMessage } from '../authErrors'
 import { AuthCardLayout } from '../components/AuthCardLayout'
 import { FormAlert, PasswordField, SubmitButton } from '../components/AuthUI'
 import { PasswordChecklist } from '../components/PasswordChecklist'
+import { runSessionTransition } from '@/stores/sessionTransitionStore'
 
 /**
  * Cambio de contraseña. Obligatorio en el primer ingreso (must_change_password): mientras no se
@@ -50,8 +51,11 @@ export function ChangePasswordPage() {
   }
 
   const handleLogout = async () => {
-    await logout()
-    navigate('/login', { replace: true })
+    // La pantalla de transición cubre la vista mientras se cierra la sesión y se vuelve al login.
+    await runSessionTransition('logout', async () => {
+      await logout()
+      navigate('/login', { replace: true })
+    })
   }
 
   return (

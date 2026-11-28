@@ -23,6 +23,10 @@ export const useUiStore = create((set) => ({
   setGroupOpen: (id, open) => set((s) => ({ openGroups: { ...s.openGroups, [id]: open } })),
 
   theme: initialTheme(),
+  // Pantallas que se ven siempre en claro (hojas imprimibles): mientras sea > 0 no se aplica el oscuro.
+  lightOnly: 0,
+  pushLightOnly: () => set((s) => ({ lightOnly: s.lightOnly + 1 })),
+  popLightOnly: () => set((s) => ({ lightOnly: Math.max(0, s.lightOnly - 1) })),
   toggleTheme: () =>
     set((s) => {
       const theme = s.theme === 'dark' ? 'light' : 'dark'

@@ -4,6 +4,7 @@ import { ArrowLeft, Printer } from 'lucide-react'
 import logoImage from '@/assets/image/logo.jpeg'
 import { useAuthStore } from '@/stores/authStore'
 import { MOVEMENT_TYPE_LABELS, REASON_LABELS, useMovement } from './movementsApi'
+import { useForceLightTheme } from '@/components/theme/ThemeSync'
 
 // Hoja imprimible de un movimiento (HU-410, user_flow.md §5): número de documento, fecha, almacén,
 // motivo, las líneas con su activo destino, el total por producto y espacio para las firmas de quien
@@ -63,6 +64,7 @@ const Info = ({ label, children, mono }) => (
 )
 
 export function MovementPrintPage() {
+  useForceLightTheme() // es papel: siempre en modo claro
   const { id } = useParams()
   const [params] = useSearchParams()
   const { data: m, isLoading, isError, error } = useMovement(Number(id))

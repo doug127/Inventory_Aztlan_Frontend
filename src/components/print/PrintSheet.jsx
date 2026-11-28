@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Printer } from 'lucide-react'
 import logoImage from '@/assets/image/logo.jpeg'
 import { useAuthStore } from '@/stores/authStore'
+import { useForceLightTheme } from '@/components/theme/ThemeSync'
 
 // Marco común de las hojas imprimibles (existencias, kardex y los reportes del Sprint 7): barra con
 // [Volver] e [Imprimir] que no se imprime, encabezado con logotipo, empresa, título y filtros, y pie
@@ -25,6 +26,7 @@ export const printTable = {
  * children (el cuerpo de la hoja).
  */
 export function PrintSheet({ backTo, backLabel = 'Volver', title, subtitle, filters = [], orientation = 'portrait', ready = true, autoPrint = false, children }) {
+  useForceLightTheme() // es papel: siempre en modo claro
   const printedBy = useAuthStore((s) => s.user?.fullName)
 
   useEffect(() => {

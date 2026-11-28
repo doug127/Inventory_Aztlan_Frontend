@@ -297,11 +297,6 @@ body {
 
 .dark {
     color-scheme: dark;
-    --cane-track: #17261F;
-    --cane-dark: #477A59;
-    --cane-mid: #8EBA43;
-    --cane-light: #DDEAD9;
-    --cane-node: rgba(23, 38, 31, 0.6);
 }
 
 /* Colores que cambian con el modo: las utilidades (bg-white, text-ink-900, border-line…) leen la variable. */
@@ -346,18 +341,38 @@ body {
 
 /* ---------------------------------------------------------------------------
    Barra de desplazamiento "caña de azúcar" (identidad de Agrícola Aztlan).
-   El pulgar es un tallo verde con sombreado de cilindro y nudos cada 30 px; la
-   pista es el color arena de la página. Chrome, Edge y Safari usan ::-webkit-*;
-   Firefox solo admite colores planos (scrollbar-color). Los estándares van en
-   @supports porque en Chrome 121+ anulan el estilo ::-webkit-*.
+   El pulgar es un tallo con sombreado de cilindro y nudos cada 30 px, con los
+   colores de la paleta según el tema. La pista es transparente: toma el color de
+   la superficie donde está (fondo, tarjeta, panel), en claro y en oscuro.
+   Chrome, Edge y Safari usan ::-webkit-*; Firefox solo admite colores planos
+   (scrollbar-color). Los estándares van en @supports porque en Chrome 121+
+   anulan el estilo ::-webkit-*.
    --------------------------------------------------------------------------- */
+/* Claro: tallo Bosque → Hoja → Caña, nudos Grafito. */
 :root {
   --cane-node: rgba(23, 38, 31, 0.55);
   --cane-node-light: rgba(221, 234, 217, 0.6);
   --cane-dark: #285C45;
   --cane-mid: #477A59;
   --cane-light: #8EBA43;
-  --cane-track: #F4F7F2;
+  --cane-hover-mid: #568A68;
+  --cane-hover-light: #A3CB5E;
+  --cane-active-mid: #3B6A4C;
+  --cane-flat: #477A59;
+  --cane-track: transparent;
+}
+/* Oscuro: tallo Hoja → Caña → Menta, más claro para que destaque sobre Grafito y Pizarra.
+   :root.dark (y no .dark) para ganarle al bloque :root de arriba, que tiene la misma especificidad. */
+:root.dark {
+  --cane-node: rgba(23, 38, 31, 0.6);
+  --cane-node-light: rgba(244, 247, 242, 0.35);
+  --cane-dark: #477A59;
+  --cane-mid: #8EBA43;
+  --cane-light: #DDEAD9;
+  --cane-hover-mid: #A3CB5E;
+  --cane-hover-light: #F4F7F2;
+  --cane-active-mid: #7FA552;
+  --cane-flat: #8EBA43;
 }
 
 /* Reserva el espacio de la barra aunque no haga falta: el contenido no se corre cuando aparece. */
@@ -385,7 +400,7 @@ body {
       transparent 29px 30px
     ),
     linear-gradient(90deg, var(--cane-dark) 0%, var(--cane-mid) 38%, var(--cane-light) 58%, var(--cane-mid) 78%, var(--cane-dark) 100%);
-  border: 2px solid var(--cane-track);
+  border: 2px solid transparent;
   border-radius: 999px;
   background-clip: padding-box;
 }
@@ -403,12 +418,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  --cane-mid: #568A68;
-  --cane-light: #A3CB5E;
+  --cane-mid: var(--cane-hover-mid);
+  --cane-light: var(--cane-hover-light);
 }
 
 ::-webkit-scrollbar-thumb:active {
-  --cane-mid: #3B6A4C;
+  --cane-mid: var(--cane-active-mid);
 }
 
 ::-webkit-scrollbar-corner {
@@ -417,15 +432,99 @@ body {
 
 @supports not selector(::-webkit-scrollbar) {
   * {
-    scrollbar-color: var(--cane-mid) var(--cane-track);
+    scrollbar-color: var(--cane-flat) transparent;
     scrollbar-width: thin;
   }
 }
 
-/* Dentro del menú lateral (fondo Bosque) la pista de la barra es transparente y el tallo más claro. */
+/* Dentro del menú lateral (fondo Bosque, igual en los dos temas) el tallo es más claro. */
 .sidebar-scroll {
-  --cane-track: transparent;
   --cane-dark: #477A59;
   --cane-mid: #8EBA43;
   --cane-light: #DDEAD9;
+  --cane-flat: #8EBA43;
+}
+
+/* --- Transición de sesión: logo de Grupo Aztlan animado (components/brand/SessionTransition.jsx) ---
+   Las cañas crecen desde la base, brotan las hojas, se dibujan la G y la A, y luego entra el nombre
+   letra por letra. Después las hojas se mecen mientras la pantalla siga visible. */
+.ga-anim path,
+.ga-anim circle,
+.ga-anim g {
+  transform-box: fill-box;
+}
+.ga-anim .ga-bambu path {
+  transform-origin: 50% 100%;
+  animation: ga-crecer 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ga-anim .ga-tallo-oscuro-inferior { animation-delay: 0s; }
+.ga-anim .ga-tallo-claro { animation-delay: 0.12s; }
+.ga-anim .ga-tallo-oscuro-superior { animation-delay: 0.2s; }
+.ga-anim .ga-tallo-claro-inferior { animation-delay: 0.28s; }
+
+.ga-anim .ga-hojas path {
+  animation: ga-brotar 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.ga-anim .ga-hoja-izquierda { transform-origin: 100% 100%; animation-delay: 0.55s; }
+.ga-anim .ga-brote-izquierdo { transform-origin: 50% 100%; animation-delay: 0.65s; }
+.ga-anim .ga-hoja-superior { transform-origin: 0% 100%; animation-delay: 0.7s; }
+.ga-anim .ga-brote-superior { transform-origin: 50% 100%; animation-delay: 0.8s; }
+
+.ga-anim .ga-g-arco {
+  transform-origin: 50% 50%;
+  animation: ga-girar 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+.ga-anim .ga-g-barra {
+  animation: ga-deslizar-x 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both;
+}
+.ga-anim .ga-a-cuerpo {
+  animation: ga-subir 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+.ga-anim .ga-a-pie {
+  animation: ga-subir 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
+}
+
+.ga-anim .ga-grupo path,
+.ga-anim .ga-aztlan path,
+.ga-anim .ga-ca > * {
+  animation: ga-letra 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ga-anim .ga-grupo path:nth-child(1) { animation-delay: 1s; }
+.ga-anim .ga-grupo path:nth-child(2) { animation-delay: 1.05s; }
+.ga-anim .ga-grupo path:nth-child(3) { animation-delay: 1.1s; }
+.ga-anim .ga-grupo path:nth-child(4) { animation-delay: 1.15s; }
+.ga-anim .ga-grupo path:nth-child(5) { animation-delay: 1.2s; }
+.ga-anim .ga-aztlan path:nth-child(1) { animation-delay: 1.2s; }
+.ga-anim .ga-aztlan path:nth-child(2) { animation-delay: 1.26s; }
+.ga-anim .ga-aztlan path:nth-child(3) { animation-delay: 1.32s; }
+.ga-anim .ga-aztlan path:nth-child(4) { animation-delay: 1.38s; }
+.ga-anim .ga-aztlan path:nth-child(5) { animation-delay: 1.44s; }
+.ga-anim .ga-aztlan path:nth-child(6) { animation-delay: 1.5s; }
+.ga-anim .ga-ca > * { animation-delay: 1.6s; }
+
+/* Mientras espera: las hojas se mecen con suavidad. */
+.ga-anim .ga-hojas {
+  transform-origin: 50% 100%;
+  animation: ga-mecer 2.4s ease-in-out 1.8s infinite;
+}
+
+/* Barra de progreso indeterminada bajo el logo. */
+.ga-progress > span {
+  animation: ga-progreso 1.2s ease-in-out infinite;
+}
+
+@keyframes ga-crecer { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes ga-brotar { from { transform: scale(0) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes ga-girar { from { transform: rotate(-35deg) scale(0.8); opacity: 0; } to { transform: rotate(0) scale(1); opacity: 1; } }
+@keyframes ga-deslizar-x { from { transform: translateX(10px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes ga-subir { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes ga-letra { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes ga-mecer { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-2.5deg); } }
+@keyframes ga-progreso { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-anim *,
+  .ga-progress > span {
+    animation: none !important;
+  }
 }

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { useUiStore } from '@/stores/uiStore'
 import { useAuthStore } from '@/stores/authStore'
 import { HIERARCHY } from '@/lib/constants.js'
-import logoMark from '@/assets/image/logo-mark.png'
+import GrupoAztlanLogo from '@/components/brand/GrupoAztlanLogo'
 import {
   ArrowLeftRight,
   BarChart2,
@@ -147,23 +147,58 @@ export const Sidebar = () => {
         sidebarOpen ? 'w-60' : 'w-14'
       )}
     >
-      {/* Marca: el isotipo original (sin recolorear) sobre una placa blanca, junto al nombre del sistema. */}
-      <div className='flex h-14 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-3'>
-        {sidebarOpen && (
-          <div className='flex min-w-0 items-center gap-2.5'>
-            <span className='grid size-9 shrink-0 place-items-center rounded-lg bg-blanco p-0.5 shadow-sm'>
-              <img src={logoMark} alt='Grupo Aztlan' className='size-full object-contain' />
-            </span>
-            <span className='truncate text-sm font-semibold tracking-tight text-sidebar-accent-foreground'>Inventario Aztlán</span>
-          </div>
-        )}
-        <button
-          onClick={toggleSidebar}
-          aria-label={sidebarOpen ? 'Contraer menú' : 'Expandir menú'}
-          className='ml-auto rounded-md p-1.5 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+      {/* Marca: [isotipo] Grupo Aztlan C.A. El isotipo (SVG, colores originales) va sobre una placa
+          blanca y queda siempre visible; el nombre entra y sale de lado al abrir o contraer el menú.
+          Contraído, el isotipo es el botón para expandirlo. */}
+      <div className='flex h-14 shrink-0 items-center gap-2.5 overflow-hidden border-b border-sidebar-border px-3'>
+        <motion.button
+          type='button'
+          onClick={sidebarOpen ? undefined : toggleSidebar}
+          tabIndex={sidebarOpen ? -1 : 0}
+          aria-label={sidebarOpen ? 'Grupo Aztlan' : 'Expandir menú'}
+          title={sidebarOpen ? undefined : 'Expandir menú'}
+          key={sidebarOpen ? 'open' : 'closed'}
+          initial={{ scale: 0.85, rotate: sidebarOpen ? -10 : 10 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+          className={cn(
+            'grid size-8 shrink-0 place-items-center rounded-lg bg-blanco p-0.5 shadow-sm outline-none',
+            sidebarOpen ? 'cursor-default' : 'cursor-pointer ring-sidebar-primary hover:ring-2 focus-visible:ring-2'
+          )}
         >
-          <ChevronLeft className={cn('h-4 w-4 transition-transform', !sidebarOpen && 'rotate-180')} />
-        </button>
+          <GrupoAztlanLogo variant='isotipo' title='Grupo Aztlan' className='size-full' />
+        </motion.button>
+
+        <AnimatePresence initial={false}>
+          {sidebarOpen && (
+            <motion.span
+              key='brand-name'
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0, transition: { delay: 0.08, duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
+              exit={{ opacity: 0, x: -16, transition: { duration: 0.12 } }}
+              className='min-w-0 truncate whitespace-nowrap text-sm font-semibold tracking-tight text-sidebar-accent-foreground'
+            >
+              Grupo Aztlan <span className='text-xs font-medium text-sidebar-primary'>C.A.</span>
+            </motion.span>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence initial={false}>
+          {sidebarOpen && (
+            <motion.button
+              key='collapse'
+              type='button'
+              onClick={toggleSidebar}
+              aria-label='Contraer menú'
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0, transition: { delay: 0.12, duration: 0.2 } }}
+              exit={{ opacity: 0, x: -8, transition: { duration: 0.1 } }}
+              className='ml-auto shrink-0 rounded-md p-1.5 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+            >
+              <ChevronLeft className='h-4 w-4' />
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Nav */}

@@ -5,15 +5,18 @@ import { AuthProvider } from './features/auth/authProvider'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { queryClient } from './app/queryClient.js'
 import { App } from '@/app/App.jsx'
-import { Toaster } from 'sonner'
+import { SessionTransition } from '@/components/brand/SessionTransition'
 import './index.css'
+import { ThemeSync, ThemedToaster } from '@/components/theme/ThemeSync'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <App />
-        <Toaster richColors position='top-right' />
+        <ThemedToaster />
+        <ThemeSync />
+        <SessionTransition />
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>

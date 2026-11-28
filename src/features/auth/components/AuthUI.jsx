@@ -3,16 +3,24 @@ import { forwardRef, useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Info, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import GrupoAztlanLogo from '@/components/brand/GrupoAztlanLogo'
 
 export const EASE_OUT = [0.22, 1, 0.36, 1]
 
-/** Logo: cuadro verde lima con la "A" y el nombre. `tone="light"` para fondos oscuros. */
+/**
+ * Marca: [isotipo] Grupo Aztlan C.A., igual que en el menú lateral. El isotipo (SVG, colores originales)
+ * va sobre una placa blanca. `tone="light"` para fondos oscuros como la foto del login (texto blanco fijo y "C.A." en Caña); sobre
+ * fondo claro, "C.A." va en verde Bosque, porque Caña no se usa como texto sobre blanco.
+ */
 export function BrandMark({ tone = 'dark', className }) {
+  const light = tone === 'light'
   return (
     <div className={cn('flex items-center gap-3', className)}>
-      <span className='grid size-9 place-items-center rounded-lg bg-lime-badge text-base font-bold text-forest-950'>A</span>
-      <span className={cn('text-lg font-semibold tracking-tight', tone === 'light' ? 'text-white' : 'text-ink-900')}>
-        Aztlán Inventario
+      <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg bg-blanco p-0.5 shadow-sm', !light && 'ring-1 ring-line')}>
+        <GrupoAztlanLogo variant='isotipo' title='Grupo Aztlan' className='size-full' />
+      </span>
+      <span className={cn('text-lg font-semibold tracking-tight', light ? 'text-blanco' : 'text-ink-900')}>
+        Grupo Aztlan <span className={cn('text-sm font-medium', light ? 'text-cana' : 'text-forest-700')}>C.A.</span>
       </span>
     </div>
   )
@@ -36,7 +44,7 @@ export function FieldError({ id, message }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.15 }}
-          className='mt-1.5 text-[13px] text-red-600'
+          className='mt-1.5 text-[13px] text-red-600 dark:text-red-400'
         >
           {message}
         </motion.p>
@@ -132,7 +140,7 @@ export function SubmitButton({ loading, loadingText, children, className, ...pro
 
 const ALERT_STYLES = {
   success: { box: 'bg-forest-100 text-forest-800', Icon: CheckCircle2 },
-  error: { box: 'bg-red-50 text-red-700', Icon: AlertCircle },
+  error: { box: 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300', Icon: AlertCircle },
   info: { box: 'bg-sand-50 text-ink-900 border border-line', Icon: Info },
 }
 

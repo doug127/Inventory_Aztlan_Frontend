@@ -8,24 +8,40 @@ import { authService } from '../authService'
 import { loginSchema } from '../authSchemas'
 import { loginErrorMessage } from '../authErrors'
 import { BrandMark, Checkbox, EASE_OUT, FadeIn, FormAlert, PasswordField, SubmitButton, TextField } from '../components/AuthUI'
+import { runSessionTransition } from '@/stores/sessionTransitionStore'
+import canaveral from '@/assets/image/login-canaveral.jpg'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 const headline = ['Control de combustible,', 'fertilizantes e insumos', 'del rancho.']
 
-/** Panel verde de la izquierda (solo en pantallas anchas). */
+/**
+ * Panel de la izquierda (solo en pantallas anchas): foto del cañaveral de fondo, ligeramente desenfocada,
+ * con un degradado negro semitransparente para que el logo y el texto se lean con claridad. Al cargar,
+ * la foto pasa de más desenfocada a su desenfoque final, como una cámara que enfoca las letras.
+ */
 function BrandPanel() {
   return (
-    <aside className='relative hidden flex-col justify-between overflow-hidden bg-forest-900 p-10 text-white lg:flex xl:p-14'>
-      {/* Luz suave de fondo: da profundidad sin competir con el texto. */}
+    <aside className='relative isolate hidden flex-col justify-between overflow-hidden bg-bosque p-10 text-blanco lg:flex xl:p-14'>
+      <motion.img
+        src={canaveral}
+        alt=''
+        aria-hidden
+        initial={{ scale: 1.14, filter: 'blur(10px)' }}
+        animate={{ scale: 1.06, filter: 'blur(2.5px)' }}
+        transition={{ duration: 1.6, ease: EASE_OUT }}
+        className='pointer-events-none absolute inset-0 -z-10 size-full object-cover'
+      />
+      {/* Degradado: más oscuro arriba (logo) y abajo (titular y pie), más claro al centro. */}
       <div
         aria-hidden
-        className='pointer-events-none absolute -left-40 -top-40 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(169,196,108,0.16),transparent_65%)]'
+        className='pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.25)_35%,rgba(0,0,0,0.45)_60%,rgba(0,0,0,0.78)_100%)]'
       />
       <FadeIn>
         <BrandMark tone='light' />
       </FadeIn>
 
       <div className='relative max-w-md'>
-        <h2 className='text-[2.6rem] font-semibold leading-[1.12] tracking-tight xl:text-5xl'>
+        <h2 className='text-[2.6rem] font-semibold leading-[1.12] tracking-tight [text-shadow:0_2px_16px_rgba(0,0,0,0.35)] xl:text-5xl'>
           {headline.map((line, i) => (
             <motion.span
               key={line}
@@ -39,13 +55,13 @@ function BrandPanel() {
           ))}
         </h2>
         <FadeIn delay={0.4}>
-          <p className='mt-5 text-base leading-relaxed text-white/80'>
+          <p className='mt-5 text-base leading-relaxed text-blanco/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]'>
             Registra cada retiro, consulta existencias por almacén y conoce el consumo de cada activo.
           </p>
         </FadeIn>
       </div>
 
-      <p className='relative text-sm text-white/70'>© {new Date().getFullYear()} Agrícola Aztlán</p>
+      <p className='relative text-sm text-blanco/70'>© {new Date().getFullYear()} Agrícola Aztlán</p>
     </aside>
   )
 }
@@ -71,12 +87,15 @@ export function LoginPage() {
     setError('')
     try {
       const session = await authService.login(values)
-      setSession(session)
-      if (session.user.mustChangePassword) {
-        navigate('/change-password', { replace: true })
-      } else {
-        navigate(location.state?.from ?? '/', { replace: true })
-      }
+      // La pantalla de transición cubre la vista y debajo se guarda la sesión y se entra a la app.
+      await runSessionTransition(
+        'login',
+        () => {
+          setSession(session)
+          navigate(session.user.mustChangePassword ? '/change-password' : (location.state?.from ?? '/'), { replace: true })
+        },
+        { name: session.user.fullName?.split(' ')[0] }
+      )
     } catch (err) {
       setError(loginErrorMessage(err))
     }
@@ -84,10 +103,11 @@ export function LoginPage() {
 
   return (
     <MotionConfig reducedMotion='user'>
-      <div className='grid min-h-svh bg-white font-plex text-ink-900 lg:grid-cols-[minmax(0,7fr)_minmax(0,9fr)]'>
+      <div className='grid min-h-svh bg-white font-plex text-ink-900 dark:bg-grafito lg:grid-cols-[minmax(0,7fr)_minmax(0,9fr)]'>
         <BrandPanel />
 
-        <main className='flex flex-col px-6 py-10 sm:px-12'>
+        <main className='relative flex flex-col px-6 py-10 sm:px-12'>
+          <ThemeToggle className='absolute right-4 top-4 sm:right-6 sm:top-6' />
           <BrandMark className='lg:hidden' />
 
           <div className='flex flex-1 items-center justify-center'>

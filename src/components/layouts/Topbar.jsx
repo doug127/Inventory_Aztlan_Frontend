@@ -1,24 +1,25 @@
 import { useAuthStore } from '@/stores/authStore'
-import { KeyRound, LogOut, Moon, Sun, User } from 'lucide-react'
-import { useUiStore } from '@/stores/uiStore'
+import { KeyRound, LogOut, User } from 'lucide-react'
 import { 
   DropdownMenu, DropdownMenuContent, 
   DropdownMenuItem, DropdownMenuLabel, 
   DropdownMenuSeparator, DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu'
 import { useNavigate } from 'react-router-dom'
+import { runSessionTransition } from '@/stores/sessionTransitionStore'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 
 export const Topbar = () => {
   const { user, logout } = useAuthStore()
   const navigate = useNavigate()
-  const theme = useUiStore((s) => s.theme)
-  const toggleTheme = useUiStore((s) => s.toggleTheme)
-  const dark = theme === 'dark'
   
   const handleLogout = async () => {
-    await logout()
-    navigate('/login', { replace: true })
+    // La pantalla de transición cubre la vista mientras se cierra la sesión y se vuelve al login.
+    await runSessionTransition('logout', async () => {
+      await logout()
+      navigate('/login', { replace: true })
+    })
   }
 
   // El logotipo va en el menú lateral, junto a "Inventario Aztlán".
@@ -26,16 +27,7 @@ export const Topbar = () => {
     <header className='h-14 border-b bg-background flex items-center justify-end px-4 shrink-0'>
 
       <div className='flex items-center gap-1'>
-      <button
-        type='button'
-        onClick={toggleTheme}
-        aria-label={dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-        aria-pressed={dark}
-        title={dark ? 'Modo claro' : 'Modo oscuro'}
-        className='grid size-9 place-items-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
-      >
-        {dark ? <Sun className='h-[18px] w-[18px]' aria-hidden /> : <Moon className='h-[18px] w-[18px]' aria-hidden />}
-      </button>
+      <ThemeToggle />
 
       <DropdownMenu>
         <DropdownMenuTrigger className='flex items-center gap-2 px-3 py-1.5 rounded-md hover:bg-muted cursor-pointer select-none outline-none transition-colors duration-200'>

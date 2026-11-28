@@ -20,7 +20,7 @@ function InvalidLink() {
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          className='grid size-12 place-items-center rounded-full bg-red-50 text-red-600'
+          className='grid size-12 place-items-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400'
         >
           <Link2Off className='size-6' aria-hidden />
         </motion.div>
