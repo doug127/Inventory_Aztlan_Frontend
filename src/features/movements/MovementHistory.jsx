@@ -6,6 +6,7 @@ import { formatDateTime } from '@/lib/format'
 import { useAuthStore } from '@/stores/authStore'
 import { REASONS_BY_TYPE } from '@/lib/constants'
 import { Pager } from '@/components/common/Pager'
+import { ExportExcelButton } from '@/components/common/ReportActions'
 import { SearchPicker } from '@/components/common/SearchPicker'
 import { TABLE_PAGE_SIZE } from '@/lib/pagination'
 import { useWarehouses } from '@/features/warehouses/warehousesApi'
@@ -135,19 +136,23 @@ export function MovementHistory() {
             Historial
             {data?.meta?.pagination && <span className='font-normal text-ink-500'>· {data.meta.pagination.totalItems} movimientos</span>}
           </h2>
-          {active && (
-            <button
-              type='button'
-              onClick={() => {
-                setSearch('')
-                clearAll()
-              }}
-              className='inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs text-ink-500 hover:bg-sand-50 hover:text-ink-900'
-            >
-              <X className='size-3.5' aria-hidden />
-              Quitar filtros
-            </button>
-          )}
+          <div className='flex flex-wrap items-center gap-2'>
+            {active && (
+              <button
+                type='button'
+                onClick={() => {
+                  setSearch('')
+                  clearAll()
+                }}
+                className='inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs text-ink-500 hover:bg-sand-50 hover:text-ink-900'
+              >
+                <X className='size-3.5' aria-hidden />
+                Quitar filtros
+              </button>
+            )}
+            {/* HU-503: todos los movimientos con los filtros actuales (sin la página). */}
+            <ExportExcelButton path='/reports/history/export' params={{ ...query, page: undefined, limit: undefined }} className='h-8 px-3 text-xs' />
+          </div>
         </div>
         <div className='grid gap-2 sm:grid-cols-2 lg:grid-cols-4'>
           <div className='relative'>

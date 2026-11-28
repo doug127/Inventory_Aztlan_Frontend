@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AlertTriangle, ArrowUpFromLine, Boxes, PackageCheck, Printer, ScrollText, Search, TrendingUp } from 'lucide-react'
+import { AlertTriangle, ArrowUpFromLine, Boxes, PackageCheck, ScrollText, Search, TrendingUp } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { HIERARCHY } from '@/lib/constants'
 import { Pager } from '@/components/common/Pager'
+import { ReportActions } from '@/components/common/ReportActions'
 import { TABLE_PAGE_SIZE } from '@/lib/pagination'
 import { EASE_OUT } from '@/features/auth/components/AuthUI'
 import { useWarehouses } from '@/features/warehouses/warehousesApi'
@@ -139,14 +140,12 @@ export function StockPage() {
           <h1 className='text-[1.75rem] font-semibold tracking-tight'>Existencias</h1>
           <p className='mt-0.5 text-sm text-ink-500'>Lo disponible por almacén y categoría. El estado compara el total de todos los almacenes con el mínimo y el máximo.</p>
         </div>
-        {/* Imprime todas las filas con los filtros actuales (sin la página). */}
-        <Link
-          to={`/stock/print?${new URLSearchParams([...params].filter(([k]) => k !== 'page')).toString()}`}
-          className='inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-line bg-white px-4 text-sm font-semibold hover:border-ink-500/40'
-        >
-          <Printer className='size-4' aria-hidden />
-          Imprimir
-        </Link>
+        {/* Exporta e imprime todas las filas con los filtros actuales (sin la página). */}
+        <ReportActions
+          exportPath='/reports/stock/export'
+          exportParams={{ search: params.get('search') || undefined, warehouseId, categoryId, alert: alert || undefined, groupBy }}
+          printTo={`/stock/print?${new URLSearchParams([...params].filter(([k]) => k !== 'page')).toString()}`}
+        />
       </div>
 
       <div className='mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4' aria-label='Resumen por estado'>

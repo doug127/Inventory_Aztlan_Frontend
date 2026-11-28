@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowUp, ChevronRight, Fuel, Printer } from 'lucide-react'
+import { ArrowLeft, ArrowUp, ChevronRight, Fuel } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatDateTime } from '@/lib/format'
 import { Pager } from '@/components/common/Pager'
+import { ReportActions } from '@/components/common/ReportActions'
 import { SearchPicker } from '@/components/common/SearchPicker'
 import { TABLE_PAGE_SIZE } from '@/lib/pagination'
 import { EASE_OUT } from '@/features/auth/components/AuthUI'
@@ -104,13 +105,7 @@ export function ConsumptionReportPage() {
           <h1 className='text-[1.75rem] font-semibold tracking-tight'>Consumo {groupBy === 'asset' ? 'por activo' : 'por categoría de activo'}</h1>
           <p className='mt-0.5 text-sm text-ink-500'>Consumo neto: lo retirado por consumo menos lo corregido. {periodLabel({ from, to })}.</p>
         </div>
-        <Link
-          to={`/reports/consumption/print?${printQuery}`}
-          className='inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-line bg-white px-4 text-sm font-semibold hover:border-ink-500/40'
-        >
-          <Printer className='size-4' aria-hidden />
-          Imprimir
-        </Link>
+        <ReportActions exportPath='/reports/consumption/export' exportParams={consumptionQuery(filters)} printTo={`/reports/consumption/print?${printQuery}`} />
       </div>
 
       <section className='mt-5 rounded-xl border border-line/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5'>

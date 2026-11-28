@@ -1,9 +1,10 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowDownToLine, ArrowUpFromLine, Printer, Scale, ScrollText, Wallet } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, Scale, ScrollText, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatDateTime } from '@/lib/format'
 import { Pager } from '@/components/common/Pager'
+import { ReportActions } from '@/components/common/ReportActions'
 import { TABLE_PAGE_SIZE } from '@/lib/pagination'
 import { EASE_OUT } from '@/features/auth/components/AuthUI'
 import { useWarehouses } from '@/features/warehouses/warehousesApi'
@@ -80,15 +81,13 @@ export function KardexPage() {
           <h1 className='text-[1.75rem] font-semibold tracking-tight'>Kardex</h1>
           <p className='mt-0.5 text-sm text-ink-500'>Entradas, salidas y saldo de un producto, movimiento a movimiento.</p>
         </div>
-        {/* Imprime todo el período elegido (sin la página); requiere un producto. */}
+        {/* Exporta e imprime todo el período elegido (sin la página); requiere un producto. */}
         {productId && (
-          <Link
-            to={`/kardex/print?${new URLSearchParams([...params].filter(([k]) => k !== 'page')).toString()}`}
-            className='inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-line bg-white px-4 text-sm font-semibold hover:border-ink-500/40'
-          >
-            <Printer className='size-4' aria-hidden />
-            Imprimir
-          </Link>
+          <ReportActions
+            exportPath='/reports/kardex/export'
+            exportParams={{ productId, warehouseId, from: from || undefined, to: to || undefined }}
+            printTo={`/kardex/print?${new URLSearchParams([...params].filter(([k]) => k !== 'page')).toString()}`}
+          />
         )}
       </div>
 

@@ -55,6 +55,8 @@ const KardexPrintPage = lazy(() => import('@/features/stock/KardexPrintPage').th
 const ReportsPage = lazy(() => import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 const ConsumptionReportPage = lazy(() => import('@/features/reports/ConsumptionReportPage').then((m) => ({ default: m.ConsumptionReportPage })))
 const ConsumptionPrintPage = lazy(() => import('@/features/reports/ConsumptionPrintPage').then((m) => ({ default: m.ConsumptionPrintPage })))
+const MovementsReportPage = lazy(() => import('@/features/reports/MovementsReportPage').then((m) => ({ default: m.MovementsReportPage })))
+const MovementsPrintPage = lazy(() => import('@/features/reports/MovementsPrintPage').then((m) => ({ default: m.MovementsPrintPage })))
 const MovementPrintPage = lazy(() => import('@/features/movements/MovementPrintPage').then((m) => ({ default: m.MovementPrintPage })))
 const CorrectionPage = lazy(() => import('@/features/movements/CorrectionPage').then((m) => ({ default: m.CorrectionPage })))
 const ReturnPage = lazy(() => import('@/features/movements/ReturnPage').then((m) => ({ default: m.ReturnPage })))
@@ -112,6 +114,7 @@ export const router = createBrowserRouter([
       { path: '/kardex/print', element: <Page><KardexPrintPage /></Page> },
       // HU-501: hoja imprimible del reporte de consumo.
       { path: '/reports/consumption/print', element: <Page><ConsumptionPrintPage /></Page> },
+      { path: '/reports/movements/print', element: <Page><MovementsPrintPage /></Page> },
       {
         element: <AppLayout />,
         children: [
@@ -172,6 +175,7 @@ export const router = createBrowserRouter([
           // Reportes (Sprint 7, todos los roles). HU-501: consumo por activo y por categoría de activo.
           { path: '/reports', element: <Page><ReportsPage /></Page> },
           { path: '/reports/consumption', element: <Page><ConsumptionReportPage /></Page> },
+          { path: '/reports/movements', element: <Page><MovementsReportPage /></Page> },
           {
             path: '/products',
             element: (

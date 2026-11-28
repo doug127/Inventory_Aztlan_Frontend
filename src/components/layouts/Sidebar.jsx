@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { useUiStore } from '@/stores/uiStore'
 import { useAuthStore } from '@/stores/authStore'
 import { HIERARCHY } from '@/lib/constants.js'
+import logoMark from '@/assets/image/logo-mark.png'
 import {
   ArrowLeftRight,
   BarChart2,
@@ -146,9 +147,16 @@ export const Sidebar = () => {
         sidebarOpen ? 'w-60' : 'w-14'
       )}
     >
-      {/* Logo */}
-      <div className='flex h-14 shrink-0 items-center justify-between border-b border-sidebar-border px-3'>
-        {sidebarOpen && <span className='truncate text-sm font-semibold tracking-tight text-sidebar-accent-foreground'>Inventario Aztlán</span>}
+      {/* Marca: el isotipo original (sin recolorear) sobre una placa blanca, junto al nombre del sistema. */}
+      <div className='flex h-14 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-3'>
+        {sidebarOpen && (
+          <div className='flex min-w-0 items-center gap-2.5'>
+            <span className='grid size-9 shrink-0 place-items-center rounded-lg bg-blanco p-0.5 shadow-sm'>
+              <img src={logoMark} alt='Grupo Aztlan' className='size-full object-contain' />
+            </span>
+            <span className='truncate text-sm font-semibold tracking-tight text-sidebar-accent-foreground'>Inventario Aztlán</span>
+          </div>
+        )}
         <button
           onClick={toggleSidebar}
           aria-label={sidebarOpen ? 'Contraer menú' : 'Expandir menú'}

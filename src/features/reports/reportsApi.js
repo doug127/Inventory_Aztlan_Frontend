@@ -14,6 +14,14 @@ export const reportsService = {
    * params: { groupBy (asset | assetCategory), from, to, productId, productCategoryId, assetId, assetCategoryId, page, limit }.
    */
   consumption: (params) => api.get('/reports/consumption', { params: clean(params) }),
+  /**
+   * Movimientos por período (HU-502). Sobre completo: { data: Row[], meta: { pagination, filters, summary } }.
+   * Row: { product, entries, exits, transfersIn, transfersOut, adjustmentsIn, adjustmentsOut, net, documents, lines, lastMovementAt }.
+   * summary: { documents, lines, products, byType, byReason: [{ movementType, reason, documents, lines, corrections }],
+   * interval, byPeriod: [{ period, IN, OUT, TRANSFER, ADJUST, documents }], warehouse }.
+   * params: { from, to, movementType, reason, warehouseId, productId, productCategoryId, interval, page, limit }.
+   */
+  movements: (params) => api.get('/reports/movements', { params: clean(params) }),
 }
 
 export const useConsumptionReport = (params) =>
@@ -22,6 +30,55 @@ export const useConsumptionReport = (params) =>
 /** Todas las filas del reporte de consumo, para la hoja imprimible. */
 export const useAllConsumption = (params) =>
   useQuery({ queryKey: ['reports', 'consumption', 'print', params], queryFn: () => fetchAllPages(reportsService.consumption, params) })
+
+export const useMovementsReport = (params) =>
+  useQuery({ queryKey: ['reports', 'movements', params], queryFn: () => reportsService.movements(params), placeholderData: keepPreviousData })
+
+/** Todas las filas del reporte de movimientos, para la hoja imprimible. */
+export const useAllMovementsReport = (params) =>
+  useQuery({ queryKey: ['reports', 'movements', 'print', params], queryFn: () => fetchAllPages(reportsService.movements, params) })
+
+// --- Filtros del reporte de movimientos (viven en la URL) -------------------------------------------
+
+export const TYPE_ORDER = ['IN', 'OUT', 'TRANSFER', 'ADJUST']
+/** Nombre en plural de cada tipo para el resumen. */
+export const TYPE_PLURALS = { IN: 'Entradas', OUT: 'Órdenes de retiro', TRANSFER: 'Traslados', ADJUST: 'Ajustes' }
+
+export const MOVEMENT_INTERVALS = [
+  { id: 'day', label: 'Día' },
+  { id: 'week', label: 'Semana' },
+  { id: 'month', label: 'Mes' },
+]
+
+/** Lee los filtros de la URL: la pantalla y la hoja imprimible usan los mismos. */
+export const readMovementsFilters = (params) => {
+  const movementType = TYPE_ORDER.includes(params.get('type')) ? params.get('type') : undefined
+  return {
+    from: params.get('from') || undefined,
+    to: params.get('to') || undefined,
+    movementType,
+    reason: params.get('reason') || undefined,
+    warehouseId: Number(params.get('warehouse')) || undefined,
+    productId: Number(params.get('product')) || undefined,
+    productCategoryId: Number(params.get('productCategory')) || undefined,
+    interval: MOVEMENT_INTERVALS.some((i) => i.id === params.get('interval')) ? params.get('interval') : 'month',
+  }
+}
+
+const monthFormat = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' })
+const dayFormat = new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+const shortDay = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' })
+
+/** Etiqueta de un punto de la serie: "noviembre de 2026", "sáb, 28 nov 2026" o "Semana del 23 nov". */
+export const periodPointLabel = (period, interval) => {
+  const date = new Date(`${period}T12:00:00`)
+  if (interval === 'month') {
+    const label = monthFormat.format(date)
+    return label.charAt(0).toUpperCase() + label.slice(1)
+  }
+  if (interval === 'week') return `Semana del ${shortDay.format(date)} ${date.getFullYear()}`
+  return dayFormat.format(date)
+}
 
 // --- Filtros del reporte de consumo (viven en la URL) ----------------------------------------------
 

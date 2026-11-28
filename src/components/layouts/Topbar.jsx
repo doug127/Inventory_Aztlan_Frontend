@@ -8,7 +8,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useNavigate } from 'react-router-dom'
 
-import logoImage from '@/assets/image/logo.jpeg' 
 
 export const Topbar = () => {
   const { user, logout } = useAuthStore()
@@ -22,17 +21,9 @@ export const Topbar = () => {
     navigate('/login', { replace: true })
   }
 
+  // El logotipo va en el menú lateral, junto a "Inventario Aztlán".
   return (
-    <header className='h-14 border-b bg-background flex items-center justify-between px-4 shrink-0'>
-
-      {/* El logotipo se mantiene original: en modo oscuro va sobre una placa blanca. */}
-      <div className='flex items-center h-full py-1.5 dark:rounded-md dark:bg-blanco dark:px-1.5'>
-        <img 
-          src={logoImage} 
-          alt="Logo" 
-          className='h-full w-auto object-contain'
-        />
-      </div>
+    <header className='h-14 border-b bg-background flex items-center justify-end px-4 shrink-0'>
 
       <div className='flex items-center gap-1'>
       <button

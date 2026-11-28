@@ -65,10 +65,20 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Éxito → devuelve el sobre { success, data, meta? }. Error → objeto normalizado (toApiError).
+// Éxito → devuelve el sobre { success, data, meta? } (o la respuesta completa con { fullResponse: true },
+// para leer los headers de un archivo). Error → objeto normalizado (toApiError).
 api.interceptors.response.use(
-  (response) => response.data,
+  (response) => (response.config.fullResponse ? response : response.data),
   async (error) => {
+    // Con responseType 'blob' el error JSON del backend también llega como Blob: se lee para no perder el mensaje.
+    const data = error.response?.data
+    if (typeof Blob !== 'undefined' && data instanceof Blob && data.type.includes('json')) {
+      try {
+        error.response.data = JSON.parse(await data.text())
+      } catch {
+        // cuerpo ilegible: queda el mensaje genérico
+      }
+    }
     const apiError = toApiError(error)
     const config = error.config ?? {}
 

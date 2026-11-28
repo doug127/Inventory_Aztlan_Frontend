@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AlertTriangle, ArrowRight, Boxes, Fuel, Handshake, Network } from 'lucide-react'
+import { AlertTriangle, ArrowRight, ArrowRightLeft, Boxes, Fuel, Handshake, Network } from 'lucide-react'
 import { EASE_OUT } from '@/features/auth/components/AuthUI'
 
 // Pantalla /reports (user_flow.md §14): un acceso por reporte. Los de consumo son de HU-501; las
 // existencias, las alertas y los préstamos pendientes ya tienen su pantalla (con impresión) y se
-// enlazan desde aquí. Movimientos por período llega con HU-502.
+// enlazan desde aquí. Movimientos por período es de HU-502.
 
 const REPORTS = [
   {
@@ -19,6 +19,12 @@ const REPORTS = [
     icon: Network,
     title: 'Consumo por categoría de activo',
     text: 'Compara ramas del árbol de activos: línea amarilla contra maquinaria agrícola.',
+  },
+  {
+    to: '/reports/movements',
+    icon: ArrowRightLeft,
+    title: 'Movimientos por período',
+    text: 'Resumen de entradas, salidas, traslados y ajustes por tipo, motivo y almacén.',
   },
   { to: '/stock', icon: Boxes, title: 'Existencias por almacén', text: 'Inventario a la fecha por almacén y categoría, con su estado.' },
   { to: '/stock?alert=CON_ALERTA', icon: AlertTriangle, title: 'Alertas de stock', text: 'Productos bajo el mínimo o sobre el máximo, para planificar compras.' },
